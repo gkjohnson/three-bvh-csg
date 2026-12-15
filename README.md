@@ -40,6 +40,8 @@ See projects like [Manifold CAD](https://github.com/elalish/manifold) for CAD op
 
 [Hierarchical Operations](https://gkjohnson.github.io/three-bvh-csg/hierarchy.html)
 
+[Triangle diagnostics](https://gkjohnson.github.io/three-bvh-csg/triangleDiagnostics.html)
+
 # Use
 
 ```js
@@ -240,6 +242,27 @@ intersectionEdges = [] : Line3[]
 
 A list of edges formed by intersecting triangles during the CSG process.
 
+### Replaying a triangle pair
+
+Open [Triangle diagnostics](https://gkjohnson.github.io/three-bvh-csg/triangleDiagnostics.html) to step through the source faces near an open edge. Switch between Legacy and CDT to replay just the selected pair. The wireframe and red edges always show the original operation. White lines show cuts missing from one or both isolated splits. Use **Log JS** for triangle constructors or edit the two arrays of XYZ coordinates and choose **Replay JSON**.
+
+To use another operation, replace the brushes in [the example](./examples/triangleDiagnostics.js) or import the example helpers in a local checkout.
+
+```js
+import { findTriangleCases, serializePair } from './examples/triangleDiagnosticsUtils.js';
+
+evaluator.debug.enabled = true;
+const result = evaluator.evaluate( a, b, SUBTRACTION );
+const { cases } = findTriangleCases( result, evaluator );
+for ( const pair of cases ) {
+
+	console.log( pair.ia, pair.ib, serializePair( pair ) );
+
+}
+```
+
+Call the helper before the next evaluation. Both inputs and the result geometry are in brush A's local frame. Face indices refer to the original geometries. A pair is a candidate when both faces are within `1e-6` of the same open fragment's midpoint. Pass a third argument to adjust this distance and the tolerance for cut coverage. Missing cuts and relative area changes above `1e-6` are flagged first. A gap can also depend on several cutters, classification or rounding, so a pair alone may not reproduce it.
+
 <!--
 ## EvaluatorWorker
 
@@ -357,6 +380,14 @@ setTriangles( triangles:  Triangle[] ) : void
 Sets the geometry of the mesh and the line with the position of the triangles passed as a parameter of the method.
 
 ## Functions
+
+### isWaterTight
+
+```js
+isWaterTight( mesh : Mesh | BufferGeometry, openEdges? : Line3[] ) : Boolean
+```
+
+Checks for unmatched edges by position, including partial matches at T-junctions. If supplied, `openEdges` is cleared and filled with the unmatched fragments in local coordinates. This checks edge connectivity only. A closed mesh can still intersect itself.
 
 ### computeMeshVolume
 

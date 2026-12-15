@@ -24,6 +24,7 @@ export class Evaluator {
 	attributes: string[];
 	useGroups: boolean;
 	consolidateMaterials: boolean;
+	useCDTClipping: boolean;
 	debug: OperationDebugData;
 
 	evaluate( a: Brush, b: Brush, operation: CSGOperation, targetBrush?: Brush ): Brush;
@@ -133,13 +134,15 @@ export class TriangleIntersectionSets {
 	addTriangleIntersection( ia: number, tribA: Triangle, ib: number, triB: Triangle ): void;
 	getTrianglesAsArray( id?: number ): Array<Triangle>;
 	getTriangleIndices(): Array<number>;
-	getIntersectionIndices( id: number ): void;
+	getIntersectionIndices( id: number ): number[];
 	getIntersectionsAsArray( id?: number, id2?: number ): Array<Triangle>;
 
 }
 
 export class OperationDebugData {
 
+	triangleIntersectsA: TriangleIntersectionSets;
+	triangleIntersectsB: TriangleIntersectionSets;
 	intersectionEdges: Line3[];
 	enabled: boolean;
 
@@ -165,3 +168,5 @@ export class HalfEdgeHelper extends EdgesHelper {
 }
 
 export function computeMeshVolume( mesh : Mesh | BufferGeometry ) : number;
+
+export function isWaterTight( mesh: Mesh | BufferGeometry, openEdges?: Line3[] ): boolean;
