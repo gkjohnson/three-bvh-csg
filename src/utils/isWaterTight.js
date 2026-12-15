@@ -1,6 +1,7 @@
 import { HalfEdgeMap } from '../core/HalfEdgeMap.js';
+import { getUnmatchedEdges } from '../core/utils/halfEdgeUtils.js';
 
-export function isWaterTight( geometry ) {
+export function isWaterTight( geometry, openEdges = null ) {
 
 	if ( geometry.isMesh ) {
 
@@ -11,6 +12,13 @@ export function isWaterTight( geometry ) {
 	const halfEdgeMap = new HalfEdgeMap();
 	halfEdgeMap.matchDisjointEdges = true;
 	halfEdgeMap.updateFrom( geometry );
-	return halfEdgeMap.unmatchedEdges === 0;
+
+	if ( openEdges ) {
+
+		getUnmatchedEdges( halfEdgeMap.unmatchedDisjointEdges, openEdges );
+
+	}
+
+	return halfEdgeMap.isFullyConnected();
 
 }

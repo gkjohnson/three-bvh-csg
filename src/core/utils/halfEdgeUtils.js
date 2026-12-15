@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Line3, Vector3 } from 'three';
 
 const DEGENERATE_EPSILON = 1e-8;
 const _tempVec = new Vector3();
@@ -44,6 +44,24 @@ export function hasOverlaps( arr ) {
 	}
 
 	return false;
+
+}
+
+export function getUnmatchedEdges( fragments, target ) {
+
+	target.length = 0;
+	for ( const { forward, reverse, ray } of fragments.values() ) {
+
+		for ( const { start, end } of [ ...forward, ...reverse ] ) {
+
+			const edge = new Line3();
+			ray.at( start, edge.start );
+			ray.at( end, edge.end );
+			target.push( edge );
+
+		}
+
+	}
 
 }
 

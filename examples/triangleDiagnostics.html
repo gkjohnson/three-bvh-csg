@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>three-bvh-csg · Triangle diagnostics</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<style>
+		* { box-sizing: border-box; }
+		body {
+			color-scheme: dark;
+			margin: 0;
+			display: grid;
+			grid-template-columns: 1fr 320px;
+			height: 100dvh;
+			background: #12171f;
+			color: #ecf1f7;
+			font: 14px/1.5 system-ui, sans-serif;
+		}
+		main { position: relative; min-width: 0; min-height: 0; }
+		canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+		aside { padding: 24px; overflow: auto; border-left: 1px solid #364250; background: #19212c; }
+		h1 { font-size: 19px; margin: 0 0 4px; }
+		p { margin: 0; color: #afbecf; }
+		label { display: block; margin-top: 16px; }
+		select, button, textarea {
+			width: 100%;
+			font: inherit;
+			margin-top: 5px;
+			background: #101721;
+			border: 1px solid #42546a;
+			border-radius: 5px;
+			padding: 7px;
+		}
+		textarea { resize: vertical; font: 12px/1.5 monospace; }
+		button { cursor: pointer; background: #29394b; }
+		button:hover { background: #37516a; }
+		div { display: flex; gap: 8px; }
+		output { display: block; white-space: pre-line; font: 13px/1.8 monospace; margin: 12px 0; }
+		#legend { position: absolute; bottom: 12px; left: 16px; pointer-events: none; word-spacing: 3px; }
+		#error { color: #ff8787; }
+		@media (max-width: 700px) {
+			body { grid-template-columns: 100%; grid-template-rows: 45% 55%; }
+			aside { border: 0; border-top: 1px solid #364250; padding: 16px; }
+			#legend { font-size: 12px; }
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<canvas aria-label="Orbit the triangles by dragging, scroll to zoom"></canvas>
+		<p id="legend">
+			<span style="color:#6bddff">A</span> · <span style="color:#ffc669">B</span> ·
+			<span style="color:#ff737f">Open edges</span> · <span style="color:#fff">Missing cuts</span>
+		</p>
+	</main>
+	<aside>
+		<h1>Triangle diagnostics</h1>
+		<p id="summary"></p>
+		<label>Source pair<select id="pair"></select></label>
+		<label><input type="checkbox" id="context" checked> Show original result and gaps</label>
+		<label>Replay splitter
+			<select id="splitter"><option>Legacy</option><option>CDT</option></select>
+		</label>
+		<output id="report"></output>
+		<p>Flags indicate missing cuts or an area change in isolation. Other triangles can affect the complete result.</p>
+		<label>Pair in brush A coordinates<textarea id="data" rows="5" spellcheck="false"></textarea></label>
+		<div><button id="replay">Replay JSON</button><button id="log">Log JS</button></div>
+		<p id="error" role="alert"></p>
+	</aside>
+	<script type="module" src="./triangleDiagnostics.js"></script>
+</body>
+</html>

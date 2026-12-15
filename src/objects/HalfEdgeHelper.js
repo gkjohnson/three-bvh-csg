@@ -1,5 +1,6 @@
 import { Line3, Triangle, Vector3, Plane, Ray } from 'three';
 import { EdgesHelper } from './EdgesHelper.js';
+import { getUnmatchedEdges } from '../core/utils/halfEdgeUtils.js';
 import { getTriCount } from '../core/utils/geometryUtils.js';
 import { toNormalizedRay } from '../core/utils/hashUtils.js';
 
@@ -113,21 +114,7 @@ export class HalfEdgeHelper extends EdgesHelper {
 
 			if ( halfEdges.unmatchedDisjointEdges ) {
 
-				halfEdges
-					.unmatchedDisjointEdges
-					.forEach( ( { forward, reverse, ray } ) => {
-
-						[ ...forward, ...reverse ]
-							.forEach( ( { start, end } ) => {
-
-								const edge = new Line3();
-								ray.at( start, edge.start );
-								ray.at( end, edge.end );
-								edges.push( edge );
-
-							} );
-
-					} );
+				getUnmatchedEdges( halfEdges.unmatchedDisjointEdges, edges );
 
 			} else {
 

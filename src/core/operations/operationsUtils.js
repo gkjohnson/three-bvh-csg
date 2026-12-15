@@ -117,7 +117,7 @@ export function collectIntersectingTriangles( a, b ) {
 					if ( _debugContext ) {
 
 						_debugContext.addEdge( _edge );
-						_debugContext.addIntersectingTriangles( ia, triangleA, ib, triangleB );
+						_debugContext.addIntersectingTriangles( va, triangleA, vb, triangleB );
 
 					}
 
