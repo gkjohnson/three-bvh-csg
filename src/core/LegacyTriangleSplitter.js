@@ -135,6 +135,8 @@ export class LegacyTriangleSplitter {
 			let intersects = 0;
 			let vertexSplitEnd = - 1;
 			let coplanarEdge = false;
+			let hasPositive = false;
+			let hasNegative = false;
 			let posSideVerts = [];
 			let negSideVerts = [];
 			const arr = [ a, b, c ];
@@ -149,6 +151,8 @@ export class LegacyTriangleSplitter {
 				// so we can use that information to determine whether to split later.
 				const startDist = plane.distanceToPoint( _edge.start );
 				const endDist = plane.distanceToPoint( _edge.end );
+				hasPositive = hasPositive || startDist >= COPLANAR_EPSILON;
+				hasNegative = hasNegative || startDist <= - COPLANAR_EPSILON;
 				if ( Math.abs( startDist ) < COPLANAR_EPSILON && Math.abs( endDist ) < COPLANAR_EPSILON ) {
 
 					coplanarEdge = true;
@@ -215,10 +219,12 @@ export class LegacyTriangleSplitter {
 
 			// skip splitting if:
 			// - we have two points on the plane then the plane intersects the triangle exactly on an edge
+			// - no vertex lies strictly on each side of the plane (rounded line intersections
+			//   can disagree with the signed vertex distances for a tangential triangle)
 			// - the plane does not intersect on 2 points
 			// - the intersection edge is too small
 			// - we're not along a coplanar edge
-			if ( ! coplanarEdge && intersects === 2 && _foundEdge.distance() > COPLANAR_EPSILON ) {
+			if ( ! coplanarEdge && hasPositive && hasNegative && intersects === 2 && _foundEdge.distance() > COPLANAR_EPSILON ) {
 
 				if ( vertexSplitEnd !== - 1 ) {
 
