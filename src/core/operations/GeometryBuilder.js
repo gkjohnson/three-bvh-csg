@@ -58,6 +58,25 @@ function pushItemSize( vec, itemSize, target ) {
 
 }
 
+// Copy the smallest contiguous span containing changes, preserving pending ranges
+// until the renderer has uploaded them.
+function updateAttribute( attribute, source, offset = 0 ) {
+
+	const { array } = attribute;
+	let start = 0;
+	let end = source.length;
+	while ( start < end && Object.is( array[ offset + start ], source[ start ] ) ) start ++;
+	while ( end > start && Object.is( array[ offset + end - 1 ], source[ end - 1 ] ) ) end --;
+	if ( start < end ) {
+
+		array.set( source.subarray( start, end ), offset + start );
+		attribute.addUpdateRange( offset + start, end - start );
+		attribute.needsUpdate = true;
+
+	}
+
+}
+
 class AttributeData extends TypeBackedArray {
 
 	get count() {
@@ -309,24 +328,29 @@ export class GeometryBuilder {
 			const buffer = arr.array.buffer;
 
 			let attr = attributes[ key ];
-			if ( ! attr || attr.count < count || attr.array.type !== type ) {
+			// Only reuse exact-sized buffers: consumers also use attribute counts, not
+			// just drawRange, when processing CSG results. Keep narrower element types
+			// on the allocation path to avoid unaligned WebGPU buffer writes.
+			if ( ! attr || attr.constructor !== BufferAttribute || attr.count !== count || attr.array.constructor !== type || type.BYTES_PER_ELEMENT < 4 || attr.itemSize !== itemSize || attr.normalized !== normalized ) {
 
 				// create the attribute if it doesn't exist yet
 				attr = new BufferAttribute( new type( length ), itemSize, normalized );
 				target.setAttribute( key, attr );
 				needsDisposal = true;
+				attr.array.set( new type( buffer, 0, length ), 0 );
+				attr.needsUpdate = true;
+
+			} else {
+
+				updateAttribute( attr, new type( buffer, 0, length ) );
 
 			}
-
-			// copy the data
-			attr.array.set( new type( buffer, 0, length ), 0 );
-			attr.needsUpdate = true;
 
 		}
 
 		// remove or update the index appropriately
 		const indexCount = groupIndices.reduce( ( v, arr ) => arr.count + v, 0 );
-		if ( ! target.index || index.count < indexCount || index.array.type !== Uint32Array ) {
+		if ( ! index || index.constructor !== BufferAttribute || index.count !== indexCount || index.array.constructor !== Uint32Array || index.itemSize !== 1 || index.normalized ) {
 
 			target.setIndex( new BufferAttribute( new Uint32Array( indexCount ), 1 ) );
 			needsDisposal = true;
@@ -344,11 +368,18 @@ export class GeometryBuilder {
 			const buffer = groupIndices[ index ].array.buffer;
 			if ( count !== 0 ) {
 
-				target.index.array.set( new Uint32Array( buffer, 0, count ), offset );
+				updateAttribute( target.index, new Uint32Array( buffer, 0, count ), offset );
 				target.addGroup( offset, count, materialIndex );
 				offset += count;
 
 			}
+
+		}
+
+		// Preserve the zero-filled tail when a subset of groups is requested.
+		if ( offset < indexCount ) {
+
+			updateAttribute( target.index, new Uint32Array( indexCount - offset ), offset );
 
 		}
 
